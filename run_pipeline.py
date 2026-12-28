@@ -4,6 +4,11 @@
 
 顺序：约束解码(占位) -> 模型混淆 -> 模型切分(edge/cloud)
 
+固定路径（不通过 config.env 覆盖）:
+  CONFUSION_DIR = /vllm-workspace/lwd-tools/confusion_tool_factory
+  VLLM_DIR      = /vllm-workspace/vllm
+  OUTPUT_ROOT   = /workspace-vllm/lwd-output
+
 用法:
   python run_pipeline.py --config config.env
   python run_pipeline.py --help
@@ -17,6 +22,18 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+
+
+# ===== 固定的镜像内路径 =====
+CONFUSION_DIR = Path("/vllm-workspace/lwd-tools/confusion_tool_factory")
+VLLM_DIR = Path("/vllm-workspace/vllm")
+OUTPUT_ROOT = Path("/workspace-vllm/lwd-output")
+
+# 输出子目录由固定 OUTPUT_ROOT 推导，不再允许 config.env 覆盖。
+OBFUSCATED_DIR = OUTPUT_ROOT / "obfuscated"
+EDGE_DIR = OUTPUT_ROOT / "edge"
+CLOUD_DIR = OUTPUT_ROOT / "cloud"
+LOG_DIR = OUTPUT_ROOT / "logs"
 
 
 class ConfigError(Exception):
@@ -152,10 +169,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         cfg = load_config(config_path)
         python_bin = cfg_get(cfg, "PYTHON_BIN", "python3")
-        confusion_raw = cfg_get(cfg, "CONFUSION_DIR")
-        vllm_raw = cfg_get(cfg, "VLLM_DIR")
         model_raw = cfg_get(cfg, "MODEL_DIR")
-        output_root_raw = cfg_get(cfg, "OUTPUT_ROOT")
         model_name = cfg_get(cfg, "MODEL_NAME")
         seed = cfg_get(cfg, "SEED")
         num_workers = cfg_get(cfg, "NUM_WORKERS")
@@ -170,23 +184,20 @@ def main(argv: list[str] | None = None) -> int:
         dry_run = cfg_get(cfg, "DRY_RUN", "0") == "1"
 
         for key, value in (
-            ("CONFUSION_DIR", confusion_raw),
-            ("VLLM_DIR", vllm_raw),
             ("MODEL_DIR", model_raw),
-            ("OUTPUT_ROOT", output_root_raw),
             ("MODEL_NAME", model_name),
         ):
             if not value:
                 raise ConfigError(f"{key} 未配置")
 
-        confusion_dir = Path(confusion_raw)
-        vllm_dir = Path(vllm_raw)
+        confusion_dir = CONFUSION_DIR
+        vllm_dir = VLLM_DIR
         model_dir = Path(model_raw)
-        output_root = Path(output_root_raw)
-        obfuscated_dir = Path(cfg_get(cfg, "OBFUSCATED_DIR") or str(output_root / "obfuscated"))
-        edge_dir = Path(cfg_get(cfg, "EDGE_DIR") or str(output_root / "edge"))
-        cloud_dir = Path(cfg_get(cfg, "CLOUD_DIR") or str(output_root / "cloud"))
-        log_dir = Path(cfg_get(cfg, "LOG_DIR") or str(output_root / "logs"))
+        output_root = OUTPUT_ROOT
+        obfuscated_dir = OBFUSCATED_DIR
+        edge_dir = EDGE_DIR
+        cloud_dir = CLOUD_DIR
+        log_dir = LOG_DIR
 
         mtp_values = [mtp_dir, mtp_output_dir, mtp_type]
         if any(mtp_values) and not all(mtp_values):

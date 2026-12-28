@@ -7,7 +7,7 @@
 固定路径（不通过 config.env 覆盖）:
   CONFUSION_DIR = /vllm-workspace/lwd-tools/confusion_tool_factory
   VLLM_DIR      = /vllm-workspace/vllm
-  OUTPUT_ROOT   = /workspace-vllm/lwd-output
+  OUTPUT_ROOT   = /vllm-workspace/lwd-output
 
 用法:
   python run_pipeline.py --config config.env
@@ -27,7 +27,7 @@ from pathlib import Path
 # ===== 固定的镜像内路径 =====
 CONFUSION_DIR = Path("/vllm-workspace/lwd-tools/confusion_tool_factory")
 VLLM_DIR = Path("/vllm-workspace/vllm")
-OUTPUT_ROOT = Path("/workspace-vllm/lwd-output")
+OUTPUT_ROOT = Path("/vllm-workspace/lwd-output")
 
 # 输出子目录由固定 OUTPUT_ROOT 推导，不再允许 config.env 覆盖。
 OBFUSCATED_DIR = OUTPUT_ROOT / "obfuscated"

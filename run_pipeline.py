@@ -9,6 +9,8 @@
   VLLM_DIR      = /vllm-workspace/vllm
   OUTPUT_ROOT   = /vllm-workspace/lwd-output
 
+seed 固定取 MODEL_NAME（模型名本身），不再从 config.env 读取。
+
 用法:
   python run_pipeline.py --config config.env
   python run_pipeline.py --help
@@ -171,7 +173,8 @@ def main(argv: list[str] | None = None) -> int:
         python_bin = cfg_get(cfg, "PYTHON_BIN", "python3")
         model_raw = cfg_get(cfg, "MODEL_DIR")
         model_name = cfg_get(cfg, "MODEL_NAME")
-        seed = cfg_get(cfg, "SEED")
+        # seed 固定为当前输入的模型名；15 个注册模型名均满足可见 ASCII、长度 <= 32。
+        seed = model_name
         num_workers = cfg_get(cfg, "NUM_WORKERS")
         batch_size = cfg_get(cfg, "BATCH_SIZE", "5")
         mtp_dir = cfg_get(cfg, "MTP_DIR")
@@ -244,8 +247,7 @@ def main(argv: list[str] | None = None) -> int:
         ]
         if num_workers:
             obf_cmd += ["--num_workers", num_workers]
-        if seed:
-            obf_cmd += ["--seed", seed]
+        obf_cmd += ["--seed", seed]
         if mtp_dir:
             obf_cmd += [
                 "--mtp_dir", mtp_dir,

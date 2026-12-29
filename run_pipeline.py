@@ -31,11 +31,12 @@ CONFUSION_DIR = Path("/vllm-workspace/lwd-tools/confusion_tool_factory")
 VLLM_DIR = Path("/vllm-workspace/vllm")
 OUTPUT_ROOT = Path("/vllm-workspace/lwd-output")
 
-# 输出子目录由固定 OUTPUT_ROOT 推导，不再允许 config.env 覆盖。
-OBFUSCATED_DIR = OUTPUT_ROOT / "obfuscated"
-EDGE_DIR = OUTPUT_ROOT / "edge"
-CLOUD_DIR = OUTPUT_ROOT / "cloud"
-LOG_DIR = OUTPUT_ROOT / "logs"
+# vLLM LWD 侧只约定占位名 edge_dir/cloud_dir，没有硬编码路径；
+# 切片通过 `vllm serve --model <切片目录>` 加载，因此这里把边云产物目录固定下来。
+OBFUSCATED_DIR = Path("/vllm-workspace/lwd-output/obfuscated")
+EDGE_DIR = Path("/vllm-workspace/lwd-output/edge")
+CLOUD_DIR = Path("/vllm-workspace/lwd-output/cloud")
+LOG_DIR = Path("/vllm-workspace/lwd-output/logs")
 
 
 class ConfigError(Exception):
